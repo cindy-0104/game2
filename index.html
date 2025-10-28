@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>눈이 와야 산타가 선물을 주는데~</title>
+
+    <style>
+        body {
+            overflow: hidden;
+            margin: 0px;
+            user-select: none;
+            width: 100%;
+            height: 100vh;
+
+
+            background-image: url('360_F_244578412_BGocVBbABy6h2BnV3QrajqXLf7X6uqYw 복사.jpg');
+            background-repeat: no-repeat;
+            background-size: 1200px;
+            background-position: right 50px;
+        }
+
+        #countshow {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            font-size: 30px;
+            font-weight: bold;
+            color: red;
+
+        }
+
+        #dot {
+            letter-spacing: 100px;
+            position: absolute;
+            font-size: 60px;
+
+        }
+    </style>
+</head>
+
+<body>
+    <div id="countshow">0</div>
+
+    <h>마우스로 눈을 찍거나 흩날려보세요</h>
+    <script>
+        let isDrawing = false;
+        let dotCount = 0;
+        let isTimeUp = false;
+        let timerStarted = false;
+
+        const countshow = document.getElementById('countshow');
+        const GAME_DURATION = 8000;
+
+
+
+        let TARGET_COUNT = 100;
+        const MIN_TARGET = 40;
+        const MAX_TARGET = 300;
+
+
+        function setRandomTarget() {
+            const targetrange = MAX_TARGET - MIN_TARGET + 1;
+            TARGET_COUNT = Math.floor(Math.random() * targetrange) + MIN_TARGET;
+        }
+
+
+
+
+        function endGame() {
+            isTimeUp = true;
+            isDrawing = false;
+
+            let resultMessage = `${dotCount}`;
+
+            if (dotCount >= TARGET_COUNT) {
+                resultMessage += `🎄 성공! 지구행 산타 썰매 출발합니다! you:${dotCount} goal:${TARGET_COUNT} `;
+
+            } else {
+                resultMessage += `산타는 선물을 주러 가지 못해요,, you:${dotCount} goal:${TARGET_COUNT}`;
+
+            }
+
+
+
+            alert(resultMessage);
+
+
+            location.reload();
+        }
+
+        // --- 타이머 시작 함수 ---
+        function startTimerOnce() {
+            // 💡 5초(5000ms) 후에 endGame 함수를 실행하도록 예약하는 것이 전부입니다.
+            setTimeout(endGame, GAME_DURATION);
+        }
+
+        // --- 점 그리기 함수 ---
+        function drawDot(x, y) {
+            if (isTimeUp) return; // 시간이 끝났다면 그리지 않고 즉시 종료
+
+
+
+
+
+            const dot = document.createElement('dot');
+            dot.textContent = '❄️';
+
+            dot.style.fontSize = '80px';
+            dot.style.position = 'absolute';
+            dot.style.left = (x - 20) + 'px';
+            dot.style.top = (y - 20) + 'px';
+
+
+
+
+            document.body.appendChild(dot);
+            dotCount++;
+            countshow.textContent = `${dotCount}`;
+
+
+        }
+
+        // --- 이벤트 리스너 ---
+
+        document.addEventListener('mousedown', (e) => {
+            if (isTimeUp) return;
+
+            // 💡 첫 마우스 클릭 시, 타이머를 딱 한 번 시작합니다.
+            if (!timerStarted) {
+                setRandomTarget();
+                startTimerOnce();
+                timerStarted = true;
+            }
+
+            isDrawing = true;
+            drawDot(e.clientX, e.clientY);
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (isDrawing) {
+                drawDot(e.clientX, e.clientY);
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDrawing = false;
+        });
+
+    </script>
+</body>
+
+</html>
